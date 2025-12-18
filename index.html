@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sistema de gestión y control de obras constructivas">
+  <meta name="theme-color" content="#f97316">
+  
+  <!-- PWA Meta Tags -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Control de Obras">
+  
+  <!-- iOS Splash Screens -->
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  
+  <title>Control de Obras</title>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/app/main.tsx"></script>
+  
+  <!-- Service Worker Registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then((registration) => {
+            console.log('SW registrado:', registration);
+            
+            // Mostrar banner de instalación
+            let deferredPrompt;
+            window.addEventListener('beforeinstallprompt', (e) => {
+              e.preventDefault();
+              deferredPrompt = e;
+              
+              // Mostrar banner personalizado de instalación
+              showInstallBanner(deferredPrompt);
+            });
+          })
+          .catch((error) => {
+            console.log('Error al registrar SW:', error);
+          });
+      });
+    }
+    
+    function showInstallBanner(deferredPrompt) {
+      // Crear banner de instalación
+      const banner = document.createElement('div');
+      banner.id = 'install-banner';
+      banner.style.cssText = `
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+        color: white;
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 -4px 12px rgba(0,0,0,0.15);
+        z-index: 9999;
+        animation: slideUp 0.3s ease;
+      `;
+      
+      banner.innerHTML = `
+        <div style="flex: 1;">
+          <div style="font-weight: bold; margin-bottom: 4px;">📱 Instalar Control de Obras</div>
+          <div style="font-size: 14px; opacity: 0.9;">Accede rápido desde tu pantalla de inicio</div>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button id="install-btn" style="
+            background: white;
+            color: #f97316;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+          ">Instalar</button>
+          <button id="close-banner" style="
+            background: transparent;
+            color: white;
+            border: 1px solid white;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+          ">✕</button>
+        </div>
+      `;
+      
+      document.body.appendChild(banner);
+      
+      // Agregar animación
+      const style = document.createElement('style');
+      style.textContent = `
+        @keyframes slideUp {
+          from { transform: translateY(100%); }
+          to { transform: translateY(0); }
+        }
+      `;
+      document.head.appendChild(style);
+      
+      // Botón de instalación
+      document.getElementById('install-btn').addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          console.log('Resultado de instalación:', outcome);
+          deferredPrompt = null;
+          banner.remove();
+        }
+      });
+      
+      // Botón de cerrar
+      document.getElementById('close-banner').addEventListener('click', () => {
+        banner.remove();
+      });
+    }
+  </script>
+</body>
+</html>
